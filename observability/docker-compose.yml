@@ -1,0 +1,38 @@
+services:
+  tempo:
+    image: grafana/tempo:latest
+    container_name: freshmart-tempo
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./tempo.yaml:/etc/tempo.yaml
+      - tempo-data:/var/tempo
+    ports:
+      - "3200:3200" # Tempo query API
+      - "4317:4317" # OTLP gRPC
+      - "4318:4318" # OTLP HTTP
+    networks:
+      - freshmart-observability
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: freshmart-grafana
+    depends_on:
+      - tempo
+    ports:
+      - "3002:3000" # Grafana UI
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    networks:
+      - freshmart-observability
+
+volumes:
+  grafana-data:
+  tempo-data:
+
+networks:
+  freshmart-observability:
+    driver: bridge
