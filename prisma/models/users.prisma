@@ -1,0 +1,88 @@
+model User {
+  id String @id @default(uuid()) @db.Uuid
+
+  name         String     @db.VarChar(150)
+  email        String?    @unique @db.VarChar(255)
+  phone        String?    @unique @db.VarChar(30)
+  passwordHash String
+  role         UserRole
+  status       UserStatus @default(ACTIVE)
+
+  customer      Customer?
+  refreshTokens RefreshToken[]
+
+  lastLoginAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([role])
+  @@index([status])
+  @@map("users")
+}
+
+model Customer {
+  id String @id @default(uuid()) @db.Uuid
+
+  userId String @unique @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  dateOfBirth DateTime?
+  gender      Gender?
+
+  addresses Address[]
+  cart      Cart?
+  orders    Order[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("customers")
+}
+
+model Address {
+  id String @id @default(uuid()) @db.Uuid
+
+  customerId String   @db.Uuid
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  type AddressType @default(HOME)
+
+  fullName String @db.VarChar(150)
+  phone    String @db.VarChar(30)
+
+  addressLine1 String  @db.VarChar(255)
+  addressLine2 String? @db.VarChar(255)
+
+  city       String  @db.VarChar(100)
+  province   String? @db.VarChar(100)
+  postalCode String? @db.VarChar(30)
+  country    String  @default("Pakistan") @db.VarChar(100)
+
+  isDefault Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([customerId])
+  @@index([city])
+  @@index([isDefault])
+  @@map("addresses")
+}
+
+model RefreshToken {
+  id String @id @default(uuid()) @db.Uuid
+
+  tokenHash String @unique
+
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}

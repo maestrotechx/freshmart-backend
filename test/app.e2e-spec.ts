@@ -12,7 +12,6 @@ jest.mock('./../src/database/prisma.service', () => ({
   },
 }));
 
-import { AppModule } from './../src/app.module';
 import { configureApp } from './../src/bootstrap/app.setup';
 import { getBootstrapConfig } from './../src/bootstrap/bootstrap.config';
 
@@ -28,6 +27,12 @@ describe('HealthController (e2e)', () => {
     process.env.THROTTLE_TTL = '60000';
     process.env.THROTTLE_LIMIT = '100';
     process.env.SWAGGER_ENABLED = 'false';
+    process.env.JWT_ACCESS_SECRET =
+      'test-access-secret-that-is-longer-than-32-characters';
+    process.env.JWT_REFRESH_SECRET =
+      'test-refresh-secret-that-is-longer-than-32-characters';
+    process.env.JWT_ACCESS_TOKEN_TTL_SECONDS = '900';
+    process.env.JWT_REFRESH_TOKEN_TTL_SECONDS = '2592000';
     process.env.DATABASE_URL =
       'postgresql://freshmart:freshmart@localhost:5432/freshmart_test';
     process.env.DIRECT_URL =
@@ -35,6 +40,7 @@ describe('HealthController (e2e)', () => {
   });
 
   beforeEach(async () => {
+    const { AppModule } = require('./../src/app.module') as typeof import('./../src/app.module');
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
@@ -61,6 +67,6 @@ describe('HealthController (e2e)', () => {
   });
 
   afterEach(async () => {
-    await app.close();
+    await app?.close();
   });
 });

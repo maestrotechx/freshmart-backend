@@ -43,6 +43,14 @@ const envSchema = z.object({
 
   DIRECT_URL: z.string().min(1),
 
+  JWT_ACCESS_SECRET: z.string().min(32),
+
+  JWT_REFRESH_SECRET: z.string().min(32),
+
+  JWT_ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().positive(),
+
+  JWT_REFRESH_TOKEN_TTL_SECONDS: z.coerce.number().int().positive(),
+
   OTEL_ENABLED: booleanFromString.default(true),
 
   OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: z.string().url().optional(),

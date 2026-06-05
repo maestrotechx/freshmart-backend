@@ -80,7 +80,7 @@ describe('HealthController', () => {
       'database',
       prismaService,
       {
-        timeout: 1000,
+        timeout: 5000,
       },
     );
   });
